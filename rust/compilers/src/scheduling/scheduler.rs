@@ -456,14 +456,11 @@ fn can_start_at<K: Key, R: Key, W: Key>(activity: &Activity<K, R, W>, time_count
             return false;
         }
     }
-    // Starting here would push the finish time past the supported time
-    // horizon; the activity can never start, which the stall detector reports.
-    if i64::from(time_counter) + i64::from(activity.duration)
-        > i64::from(graph_limits::MAXIMUM_TIME_VALUE)
-    {
-        return false;
-    }
-    true
+    // Starting here must not push the finish time past the supported time
+    // horizon; an activity that would can never start, which the stall detector
+    // reports.
+    i64::from(time_counter) + i64::from(activity.duration)
+        <= i64::from(graph_limits::MAXIMUM_TIME_VALUE)
 }
 
 // An activity with no targets can use any one builder that is not an explicit
